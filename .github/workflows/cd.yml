@@ -1,0 +1,60 @@
+name: CD
+
+on:
+  push:
+    branches: [ "dev", "qa", "main" ]
+
+jobs:
+  deploy-dev:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Streamlit
+        run: pip install -r requirements.txt
+      - name: Simulate Dev deploy
+        run: |
+          ENV_NAME=dev streamlit run ./app/main.py --server.headless true &
+          sleep 5
+          echo "🚀 Deployed to 'Dev'"
+
+  deploy-qa:
+    if: github.ref == 'refs/heads/qa'
+    runs-on: ubuntu-latest
+    environment: qa
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Streamlit
+        run: pip install -r requirements.txt
+      - name: Simulate QA deploy
+        run: |
+          ENV_NAME=qa streamlit run ./app/main.py --server.headless true &
+          sleep 5
+          echo "🚀 Deployed to 'QA'"
+
+  deploy-prod:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod   # Requires approval before running
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Streamlit
+        run: pip install -r requirements.txt
+      - name: Simulate Prod deploy
+        run: |
+          ENV_NAME=prod streamlit run ./app/main.py --server.headless true &
+          sleep 5
+          echo "🚀 Deployed to 'Prod'"
